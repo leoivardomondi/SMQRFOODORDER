@@ -21,7 +21,7 @@
                         @if($logoUrl)
                             <img src="{{ $logoUrl }}" width="96" alt="{{ config('app.name') }}" style="display:block; width:96px; max-width:96px; height:auto; margin:0 auto 12px; border:0;">
                         @endif
-                        <div style="color:#ffffff; font-size:22px; font-weight:700; letter-spacing:0.3px;">{{ config('app.name', 'Bwibo Restaurant') }}</div>
+                        <div style="color:#ffffff; font-size:22px; font-weight:700; letter-spacing:0.3px;">{{ $companyName ?? config('app.name', 'Restaurant') }}</div>
                         <div style="color:#10b981; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; margin-top:4px;">SMTP Configuration Test</div>
                     </td>
                 </tr>

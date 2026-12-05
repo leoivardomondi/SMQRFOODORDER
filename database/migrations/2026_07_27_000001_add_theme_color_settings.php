@@ -8,14 +8,14 @@ return new class extends Migration
     private const DEFAULTS = [
         'theme_primary_color'       => '#c6a15b',
         'theme_primary_hover_color' => '#e2c986',
-        'theme_button_text_color'   => '#080808',
-        'theme_page_background'     => '#080808',
-        'theme_surface_color'       => '#111111',
-        'theme_header_background'   => '#0b0b0b',
-        'theme_footer_background'   => '#050505',
-        'theme_heading_color'       => '#ffffff',
-        'theme_body_text_color'     => '#a8a8ad',
-        'theme_border_color'        => '#332b1e',
+        'theme_button_text_color'   => '#ffffff',
+        'theme_page_background'     => '#f7f8fa',
+        'theme_surface_color'       => '#ffffff',
+        'theme_header_background'   => '#ffffff',
+        'theme_footer_background'   => '#0f172a',
+        'theme_heading_color'       => '#111827',
+        'theme_body_text_color'     => '#475569',
+        'theme_border_color'        => '#e2e8f0',
     ];
 
     public function up(): void

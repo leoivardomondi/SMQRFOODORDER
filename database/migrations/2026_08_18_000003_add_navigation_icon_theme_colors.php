@@ -6,8 +6,8 @@ use Smartisan\Settings\Facades\Settings;
 return new class extends Migration
 {
     private const DEFAULTS = [
-        'theme_nav_icon_color' => '#6e7191',
-        'theme_nav_active_icon_color' => '#115e59',
+        'theme_nav_icon_color' => '#64748b',
+        'theme_nav_active_icon_color' => '#c6a15b',
     ];
 
     public function up(): void

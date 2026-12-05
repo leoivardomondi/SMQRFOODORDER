@@ -281,10 +281,10 @@
                                     :class="checkoutProps.form.payment_method === enums.paymentTypeEnum.E_WALLET ? 'border-primary ring-1 ring-primary' : ''"
                                     @click="checkoutProps.form.payment_method = enums.paymentTypeEnum.E_WALLET">
                                     <div class="flex min-w-0 flex-1 items-center gap-3">
-                                        <div class="w-8 h-8 shrink-0 rounded-lg overflow-hidden flex items-center justify-center bg-[#00A859] shadow-xs">
-                                            <img src="/images/payment-gateway/mpesa.png" alt="M-Pesa" class="w-full h-full object-cover" />
+                                        <div class="w-8 h-8 shrink-0 rounded-lg overflow-hidden flex items-center justify-center bg-primary shadow-xs">
+                                            <i class="fa-solid fa-credit-card text-white text-sm"></i>
                                         </div>
-                                        <span class="min-w-0 font-medium leading-5 text-white">Pay Online (M-Pesa, Card)</span>
+                                        <span class="min-w-0 font-medium leading-5 text-white">Pay Online (Card, Mobile Money)</span>
                                     </div>
                                     <div class="custom-radio sm shrink-0">
                                         <input type="radio" v-model="checkoutProps.form.payment_method" :value="enums.paymentTypeEnum.E_WALLET" class="custom-radio-field">
@@ -720,7 +720,7 @@ export default {
             if (this.setting && this.setting.company_country_code) {
                 return this.setting.company_country_code;
             }
-            return '+254';
+            return '';
         },
         timeSlot: function () {
             return this.$store.getters['frontendCart/timeSlot'];
@@ -1389,7 +1389,7 @@ export default {
                                     key: this.setting.paystack_public_key,
                                     email: orderResponse.data.data.email || this.setting.company_email || '',
                                     amount: Math.ceil(parseFloat(orderResponse.data.data.total) * 100),
-                                    currency: 'KES',
+                                    currency: this.setting.site_default_currency_code || 'USD',
                                     callback: function (response) {
                                         window.location.href = '/payment/paystack/' + orderResponse.data.data.id + '/success?reference=' + response.reference;
                                     },

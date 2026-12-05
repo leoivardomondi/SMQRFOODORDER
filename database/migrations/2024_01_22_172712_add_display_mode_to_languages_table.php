@@ -14,9 +14,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('languages', function (Blueprint $table) {
-            $table->unsignedTinyInteger('display_mode')->after('code')->default(DisplayMode::LTR);
-        });
+        if (!Schema::hasColumn('languages', 'display_mode')) {
+            Schema::table('languages', function (Blueprint $table) {
+                $table->unsignedTinyInteger('display_mode')->after('code')->default(DisplayMode::LTR);
+            });
+        }
     }
 
     /**

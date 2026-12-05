@@ -26,7 +26,7 @@
                     </div>
 
                     <div class="form-col-12 sm:form-col-6">
-                        <label for="compare_at_price" class="db-field-title">Compared to Glovo</label>
+                        <label for="compare_at_price" class="db-field-title">Compare-at Price</label>
                         <input v-on:keypress="floatNumber($event)" v-model="props.form.compare_at_price"
                             v-bind:class="errors.compare_at_price ? 'invalid' : ''" type="text" id="compare_at_price"
                             class="db-field-control" placeholder="Optional reference price">

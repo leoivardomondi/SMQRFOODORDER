@@ -87,7 +87,7 @@
                         <i class="fa-solid fa-palette text-primary"></i>
                         <span>Appearance / Theme</span>
                     </h3>
-                    <p class="text-xs text-paragraph mb-4">Choose your preferred display theme for Bwibo Restaurant.</p>
+                    <p class="text-xs text-paragraph mb-4">Choose your preferred display theme.</p>
                     <div class="grid grid-cols-2 gap-4">
                         <button type="button" @click="setThemeMode('light')"
                             :class="activeTheme === 'light' ? 'border-primary bg-amber-50/60 text-primary shadow-xs' : 'border-gray-200 bg-white text-heading hover:bg-gray-50'"

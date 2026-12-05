@@ -121,7 +121,7 @@
                                 <h4>Your storefront</h4>
                                 <p>See how the palette works across content, cards, and actions.</p>
                                 <div class="theme-preview-card">
-                                    <div><strong>Signature item</strong><small>Freshly prepared</small><em>Ksh 850</em></div>
+                                    <div><strong>Signature item</strong><small>Freshly prepared</small><em>{{ ($store.getters['frontendSetting/lists']?.site_default_currency_symbol || '$') }} 850</em></div>
                                     <button type="button">Add to cart</button>
                                 </div>
                             </div>
@@ -167,19 +167,19 @@ export default {
     computed: {
         colorDefaults() {
             return {
-                theme_primary_color: "#0f766e", theme_primary_hover_color: "#115e59",
-                theme_button_text_color: "#ffffff", theme_page_background: "#f7f7fc",
+                theme_primary_color: "#c6a15b", theme_primary_hover_color: "#e2c986",
+                theme_button_text_color: "#ffffff", theme_page_background: "#f7f8fa",
                 theme_surface_color: "#ffffff", theme_header_background: "#ffffff",
-                theme_footer_background: "#0f172a", theme_heading_color: "#1f1f39",
-                theme_body_text_color: "#6e7191", theme_border_color: "#d9dbe9",
+                theme_footer_background: "#0f172a", theme_heading_color: "#111827",
+                theme_body_text_color: "#475569", theme_border_color: "#e2e8f0",
                 theme_muted_surface_color: "#f8fafc", theme_input_background_color: "#ffffff",
                 theme_muted_text_color: "#64748b", theme_modal_overlay_color: "rgba(15, 23, 42, 0.48)",
-                theme_item_name_color: "#1f1f39", theme_item_description_color: "#6e7191",
-                theme_item_price_color: "#115e59", theme_item_old_price_color: "#6e7191",
-                theme_category_color: "#6e7191", theme_icon_color: "#0f766e",
-                theme_offer_title_color: "#1f1f39", theme_offer_description_color: "#6e7191",
-                theme_nav_background_color: "#ffffff", theme_nav_text_color: "#334155", theme_nav_active_color: "#115e59",
-                theme_nav_icon_color: "#475569", theme_nav_active_icon_color: "#115e59",
+                theme_item_name_color: "#111827", theme_item_description_color: "#475569",
+                theme_item_price_color: "#334155", theme_item_old_price_color: "#64748b",
+                theme_category_color: "#475569", theme_icon_color: "#c6a15b",
+                theme_offer_title_color: "#111827", theme_offer_description_color: "#475569",
+                theme_nav_background_color: "#ffffff", theme_nav_text_color: "#334155", theme_nav_active_color: "#c6a15b",
+                theme_nav_icon_color: "#64748b", theme_nav_active_icon_color: "#c6a15b",
             };
         },
         designDefaults() {

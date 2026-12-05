@@ -249,10 +249,12 @@ class AppLibrary
 
     public static function currencyAmountFormat($amount): string
     {
-        $currency = strtoupper((string) env('CURRENCY_SYMBOL')) === 'KES' ? 'Ksh' : env('CURRENCY_SYMBOL');
-        $formatted = number_format($amount, env('CURRENCY_DECIMAL_POINT'), '.', ',');
+        $rawSymbol = env('CURRENCY_SYMBOL', '$');
+        $currency = strtoupper((string) $rawSymbol) === 'KES' ? 'Ksh' : $rawSymbol;
+        $decimals = (int) env('CURRENCY_DECIMAL_POINT', 2);
+        $formatted = number_format((float) $amount, $decimals, '.', ',');
 
-        if (env('CURRENCY_POSITION') == CurrencyPosition::LEFT) {
+        if ((int) env('CURRENCY_POSITION', CurrencyPosition::LEFT) == CurrencyPosition::LEFT) {
             return $currency . ' ' . $formatted;
         }
         return $formatted . ' ' . $currency;
@@ -260,12 +262,12 @@ class AppLibrary
 
     public static function flatAmountFormat($amount): string
     {
-        return number_format($amount, env('CURRENCY_DECIMAL_POINT'), '.', '');
+        return number_format((float) $amount, (int) env('CURRENCY_DECIMAL_POINT', 2), '.', '');
     }
 
     public static function convertAmountFormat($amount): float
     {
-        return (float)number_format($amount, env('CURRENCY_DECIMAL_POINT'), '.', '');
+        return (float)number_format((float) $amount, (int) env('CURRENCY_DECIMAL_POINT', 2), '.', '');
     }
 
     public static function fcmDataBind($request)

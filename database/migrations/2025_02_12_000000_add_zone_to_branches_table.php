@@ -9,9 +9,11 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema::table('branches', function (Blueprint $table) {
-            $table->text('zone')->after('address')->nullable();
-        });
+        if (!Schema::hasColumn('branches', 'zone')) {
+            Schema::table('branches', function (Blueprint $table) {
+                $table->text('zone')->after('address')->nullable();
+            });
+        }
     }
 
     public function down(): void

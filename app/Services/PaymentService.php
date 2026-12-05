@@ -108,8 +108,12 @@ class PaymentService
                 $order->load('orderItems');
             }
 
+            $companyName = \Smartisan\Settings\Facades\Settings::group('company')->get('company_name')
+                ?: config('app.name', 'Our Restaurant');
+            $paymentUrl = route('payment.index', ['order' => $order]);
+
             foreach ($order->orderItems as $item) {
-                $itemsString .= "🔘 " . $item->quantity . " X " . ($item->orderItem?->name ?? 'Item') . " - KSh" . number_format($item->price, 2) . "\n";
+                $itemsString .= "🔘 " . $item->quantity . " X " . ($item->orderItem?->name ?? 'Item') . " - " . \App\Libraries\AppLibrary::currencyAmountFormat($item->price) . "\n";
                 if (!blank($item->instruction)) {
                     $comments[] = $item->instruction;
                 }
@@ -122,7 +126,7 @@ class PaymentService
                            "---------\n" .
                            rtrim($itemsString) . "\n\n" .
                            "---------\n" .
-                           "🧾 Total: KSh" . number_format($order->total, 2) . "\n" .
+                           "🧾 Total: " . \App\Libraries\AppLibrary::currencyAmountFormat($order->total) . "\n" .
                            "---------\n\n" .
                            "🗒️ Comment\n" .
                            " {$commentText}\n\n" .
@@ -130,11 +134,11 @@ class PaymentService
                            "Customer name: " . ($order->user?->name ?? 'Guest') . "\n" .
                            "Customer phone: " . ($order->user?->phone ?? '') . "\n" .
                            "{$typeLabel} time: " . ($order->delivery_time ?? '') . "\n\n" .
-                           "Bwibo Restaurant will confirm your order upon receiving the message.\n\n" .
+                           "{$companyName} will confirm your order upon receiving the message.\n\n" .
                            "💳 Payment Options\n" .
-                           "TO PAY VIA MPESA OR CARD, CLICK ON THE LAST LINK IN THIS TEXT\n\n" .
+                           "TO PAY ONLINE, CLICK ON THE LINK BELOW\n\n" .
                            "💳 Pay now\n" .
-                           "https://whatsapp.seamlessqrcode.com/business/bwiborestaurant/?pay=" . $order->id;
+                           $paymentUrl;
 
             $response = Http::withToken($accessToken)
                 ->post("https://graph.facebook.com/v19.0/{$phoneId}/messages", [

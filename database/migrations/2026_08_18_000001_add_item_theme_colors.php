@@ -6,12 +6,12 @@ use Smartisan\Settings\Facades\Settings;
 return new class extends Migration
 {
     private const DEFAULTS = [
-        'theme_item_name_color' => '#1f1f39',
-        'theme_item_description_color' => '#6e7191',
-        'theme_item_price_color' => '#115e59',
-        'theme_item_old_price_color' => '#6e7191',
-        'theme_category_color' => '#6e7191',
-        'theme_icon_color' => '#0f766e',
+        'theme_item_name_color' => '#111827',
+        'theme_item_description_color' => '#475569',
+        'theme_item_price_color' => '#334155',
+        'theme_item_old_price_color' => '#64748b',
+        'theme_category_color' => '#475569',
+        'theme_icon_color' => '#c6a15b',
     ];
 
     public function up(): void

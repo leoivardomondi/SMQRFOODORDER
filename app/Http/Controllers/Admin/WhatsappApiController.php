@@ -75,24 +75,29 @@ class WhatsappApiController extends AdminController
                 throw new Exception('Please fill in all WhatsApp API credentials before testing.', 422);
             }
 
+            $companyName = Settings::group('company')->get('company_name') ?: config('app.name', 'Our Restaurant');
+            $sampleItemPrice = \App\Libraries\AppLibrary::currencyAmountFormat(100);
+            $sampleTotal = \App\Libraries\AppLibrary::currencyAmountFormat(200);
+            $samplePayUrl = rtrim((string) config('app.url'), '/') . '/payment/test';
+
             $messageText = "✅🏫\n" .
                            "TEST Pickup Order No: TEST_ORDER_123456\n\n" .
                            "---------\n" .
-                           "🔘 2 X TEST ITEM - KSh100.00\n\n" .
+                           "🔘 2 X TEST ITEM - {$sampleItemPrice}\n\n" .
                            "---------\n" .
-                           "🧾 Total: KSh200.00\n" .
+                           "🧾 Total: {$sampleTotal}\n" .
                            "---------\n\n" .
                            "🗒️ Comment\n" .
                            " This is a test order comment\n\n" .
                            "✅ TEST Details\n\n" .
                            "Customer name: Test Customer\n" .
-                           "Customer phone: +254700000000\n" .
+                           "Customer phone: {$recipient}\n" .
                            "TEST time: 12:00 PM - 12:30 PM\n\n" .
-                           "Bwibo Restaurant will confirm your order upon receiving the message.\n\n" .
+                           "{$companyName} will confirm your order upon receiving the message.\n\n" .
                            "💳 Payment Options\n" .
-                           "TO PAY VIA MPESA OR CARD, CLICK ON THE LAST LINK IN THIS TEXT\n\n" .
+                           "TO PAY ONLINE, CLICK ON THE LINK BELOW\n\n" .
                            "💳 Pay now\n" .
-                           "https://whatsapp.seamlessqrcode.com/business/bwiborestaurant/?pay=test";
+                           $samplePayUrl;
 
             $response = Http::withToken($accessToken)
                 ->post("https://graph.facebook.com/v19.0/{$phoneId}/messages", [

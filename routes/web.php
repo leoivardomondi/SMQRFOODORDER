@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DatabaseSyncController;
 use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\RootController;
 use App\Http\Controllers\Installer\InstallerController;
@@ -48,14 +49,7 @@ Route::prefix('payment')->name('payment.')->middleware(['installed'])->group(fun
     Route::get('/receipt/{order}', [PaymentController::class, 'receiptPreview'])->middleware('signed')->name('receipt.preview');
     Route::get('/receipt/{order}/image', [PaymentController::class, 'receiptImage'])->middleware('signed')->name('receipt.image');
 });
-Route::get('/admin/migrate-db', function () {
-    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-    \Illuminate\Support\Facades\Artisan::call('cache:clear');
-    \Illuminate\Support\Facades\Artisan::call('config:clear');
-    \Illuminate\Support\Facades\Artisan::call('view:clear');
-    return response()->json([
-        'status' => true,
-        'message' => 'Database migrations and caches updated successfully!'
-    ]);
-});
+Route::get('/admin/migrate-db', [DatabaseSyncController::class, 'index'])->name('admin.migrate-db');
+Route::post('/admin/migrate-db/sync', [DatabaseSyncController::class, 'sync'])->name('admin.migrate-db.sync');
+Route::post('/admin/migrate-db/seed', [DatabaseSyncController::class, 'seed'])->name('admin.migrate-db.seed');
 Route::any('/{any}', [RootController::class, 'index'])->where(['any' => '.*']);

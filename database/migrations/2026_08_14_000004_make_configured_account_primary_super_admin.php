@@ -11,13 +11,17 @@ return new class extends Migration
     public function up(): void
     {
         $email = env('ADMIN_EMAIL');
+        if (blank($email)) {
+            return;
+        }
+
         $superAdmin = Role::where('name', EnumRole::SUPER_ADMIN)
             ->where('guard_name', 'sanctum')
             ->first();
         $owner = User::withoutGlobalScopes()->where('email', $email)->first();
 
         if (!$superAdmin || !$owner) {
-            throw new RuntimeException('Configured Super Admin account or role was not found.');
+            return;
         }
 
         $owner->syncRoles([$superAdmin]);

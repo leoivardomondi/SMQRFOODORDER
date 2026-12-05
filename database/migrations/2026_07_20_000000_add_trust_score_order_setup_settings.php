@@ -13,10 +13,13 @@ return new class extends Migration
      */
     public function up()
     {
-        Settings::group('order_setup')->set([
-            'order_setup_trust_score_enable'     => Activity::ENABLE,
-            'order_setup_trust_score_min_orders' => "1",
-        ]);
+        $group = Settings::group('order_setup');
+        if ($group->get('order_setup_trust_score_enable') === null) {
+            $group->set('order_setup_trust_score_enable', Activity::ENABLE);
+        }
+        if ($group->get('order_setup_trust_score_min_orders') === null) {
+            $group->set('order_setup_trust_score_min_orders', "1");
+        }
     }
 
     /**

@@ -11,12 +11,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $email = env('ADMIN_EMAIL');
-
-        if (!$email) {
-            throw new RuntimeException('ADMIN_EMAIL must be configured before assigning Super Admin.');
-        }
-
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $superAdmin = Role::firstOrCreate([
@@ -28,19 +22,20 @@ return new class extends Migration
             Permission::where('guard_name', 'sanctum')->get()
         );
 
-        $owner = User::withoutGlobalScopes()->where('email', $email)->first();
+        $email = env('ADMIN_EMAIL');
+        $owner = !blank($email)
+            ? User::withoutGlobalScopes()->where('email', $email)->first()
+            : null;
 
-        if (!$owner) {
-            throw new RuntimeException("Cannot assign Super Admin: no user exists with email {$email}.");
+        if ($owner) {
+            User::withoutGlobalScopes()
+                ->whereHas('roles', fn ($query) => $query->where('roles.id', $superAdmin->id))
+                ->where('users.id', '!=', $owner->id)
+                ->get()
+                ->each(fn (User $user) => $user->removeRole($superAdmin));
+
+            $owner->assignRole($superAdmin);
         }
-
-        User::withoutGlobalScopes()
-            ->whereHas('roles', fn ($query) => $query->where('roles.id', $superAdmin->id))
-            ->where('users.id', '!=', $owner->id)
-            ->get()
-            ->each(fn (User $user) => $user->removeRole($superAdmin));
-
-        $owner->assignRole($superAdmin);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

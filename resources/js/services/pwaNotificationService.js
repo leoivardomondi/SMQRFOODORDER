@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BADGE_KEY = 'bwibo-new-order-count';
+const BADGE_KEY = 'app-new-order-count';
 let initialised = false;
 
 const readCount = () => Math.max(0, Number.parseInt(localStorage.getItem(BADGE_KEY) || '0', 10) || 0);

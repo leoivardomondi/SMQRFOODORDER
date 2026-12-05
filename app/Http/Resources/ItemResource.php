@@ -72,7 +72,11 @@ class ItemResource extends JsonResource
     private function resolveDefaultAddons()
     {
         $addonsList = $this->addons->load('addonItem');
-        
+
+        if (!filter_var(env('AUTO_ATTACH_JUICE_ADDONS', false), FILTER_VALIDATE_BOOLEAN)) {
+            return $addonsList;
+        }
+
         $categoryName = strtoupper(optional($this->category)->name ?? '');
         $isExcluded = str_contains($categoryName, 'OFFER') || 
                      str_contains($categoryName, 'GROUP DEAL') || 

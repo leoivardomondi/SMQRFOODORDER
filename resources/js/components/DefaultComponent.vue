@@ -10,7 +10,7 @@
       <FrontendFooterComponent v-if="!focusedLayout" />
     </div>
 
-    <div v-else-if="theme === 'frontend'" class="min-h-screen bg-[#080808]" aria-hidden="true"></div>
+    <div v-else-if="theme === 'frontend'" class="min-h-screen bg-[#f7f8fa]" aria-hidden="true"></div>
 
     <div v-if="theme === 'backend'">
       <main class="db-main" v-if="logged">
@@ -127,8 +127,8 @@ export default {
         ? (settings.theme_border_color || palette.border)
         : (looksDark(settings.theme_border_color) ? palette.border : (settings.theme_border_color || palette.border));
       return {
-        '--store-primary': settings.theme_primary_color || '#0f766e',
-        '--store-primary-hover': settings.theme_primary_hover_color || '#115e59',
+        '--store-primary': settings.theme_primary_color || '#c6a15b',
+        '--store-primary-hover': settings.theme_primary_hover_color || '#e2c986',
         '--store-button-text': settings.theme_button_text_color || '#ffffff',
         '--store-page-bg': pageBackground,
         '--store-surface': surfaceBackground,
@@ -142,14 +142,14 @@ export default {
         '--store-item-price': readableColor(settings.theme_primary_hover_color, palette.navText, surfaceBackground),
         '--store-item-old-price': readableColor(settings.theme_item_old_price_color, body, surfaceBackground),
         '--store-category': readableColor(settings.theme_category_color, body, surfaceBackground),
-        '--store-icon': settings.theme_primary_color || '#0f766e',
+        '--store-icon': settings.theme_primary_color || '#c6a15b',
         '--store-offer-title': readableColor(settings.theme_offer_title_color, heading, surfaceBackground),
         '--store-offer-description': readableColor(settings.theme_offer_description_color, body, surfaceBackground),
         '--store-nav-bg': headerBackground,
         '--store-nav-text': readableColor(settings.theme_nav_text_color, palette.navText, headerBackground),
         '--store-nav-active': readableColor(settings.theme_primary_hover_color, palette.navText, headerBackground),
         '--store-nav-icon': readableColor(settings.theme_nav_icon_color, palette.navIcon, headerBackground),
-        '--store-nav-active-icon': settings.theme_primary_hover_color || '#115e59',
+        '--store-nav-active-icon': settings.theme_primary_hover_color || '#e2c986',
         '--store-muted-surface': isDark
           ? (looksDark(settings.theme_muted_surface_color) ? settings.theme_muted_surface_color : palette.mutedSurface)
           : (!looksDark(settings.theme_muted_surface_color) ? (settings.theme_muted_surface_color || palette.mutedSurface) : palette.mutedSurface),

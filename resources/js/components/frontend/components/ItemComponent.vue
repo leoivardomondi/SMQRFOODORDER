@@ -13,7 +13,7 @@
                         <del v-if="item.offer.length > 0 || item.has_glovo_comparison" :class="item.has_glovo_comparison ? 'glovo-comparison-price' : ''" class="product-card-list-price-previous text-xs text-gray-400 block">
                             {{ item.offer.length > 0 ? item.currency_price : item.compare_at_currency_price }}
                         </del>
-                        <span v-if="item.has_glovo_comparison" class="glovo-comparison-label">Compared to Glovo</span>
+                        <span v-if="item.has_glovo_comparison" class="glovo-comparison-label">Original price</span>
                         <div v-if="item.offer.length > 0" class="bg-red-500 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded inline-block mt-1">
                             -20%
                         </div>
@@ -59,7 +59,7 @@
                         <h4 class="product-card-grid-price-current">
                             {{ item.offer.length > 0 ? item.offer[0].currency_price : item.currency_price }}
                         </h4>
-                        <span v-if="item.has_glovo_comparison" class="glovo-comparison-label">Compared to Glovo</span>
+                        <span v-if="item.has_glovo_comparison" class="glovo-comparison-label">Original price</span>
                     </div>
                     <button v-if="cartQuantity(item) === 0" @click.prevent="handleAddItem(item)"
                         class="product-card-grid-cart-btn add-btn">
@@ -136,7 +136,7 @@
                     <del v-if="item.offer.length > 0 || item.has_glovo_comparison" :class="item.has_glovo_comparison ? 'glovo-comparison-price' : ''" class="block text-sm text-gray-400 mb-1">
                         {{ item.offer.length > 0 ? item.currency_price : item.compare_at_currency_price }}
                     </del>
-                    <span v-if="item.has_glovo_comparison" class="block text-xs text-gray-400 mb-2">Compared to Glovo</span>
+                    <span v-if="item.has_glovo_comparison" class="block text-xs text-gray-400 mb-2">Original price</span>
                     <h3 class="text-xl font-bold text-white mb-4">
                         {{ item.offer.length > 0 ? item.offer[0].currency_price : item.currency_price }}
                     </h3>

@@ -64,7 +64,7 @@
                             </p>
                         </li>
                         <li v-if="order.transaction?.provider_receipt" class="text-xs">
-                            M-PESA receipt:
+                            Payment receipt:
                             <strong class="text-heading">{{ order.transaction.provider_receipt }}</strong>
                         </li>
                         <li v-if="order.transaction?.payer_phone" class="text-xs">

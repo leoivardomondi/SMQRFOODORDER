@@ -415,7 +415,7 @@ export default {
     methods: {
         isDemoOrder: function (order) {
             const customerName = (order.customer_name || '').toLowerCase();
-            const isLeo = customerName.includes('leo') || customerName.includes('leoivard');
+            const isMarkedDemo = customerName.includes('[demo]') || customerName.includes('demo customer');
 
             let hasTestProduct = false;
             if (order.order_items && Array.isArray(order.order_items)) {
@@ -424,7 +424,7 @@ export default {
                     return itemName.includes('test');
                 });
             }
-            return isLeo || hasTestProduct;
+            return isMarkedDemo || hasTestProduct;
         },
         permissionChecker(e) {
             return appService.permissionChecker(e);

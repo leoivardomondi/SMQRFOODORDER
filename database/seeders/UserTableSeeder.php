@@ -21,9 +21,10 @@ class UserTableSeeder extends Seeder
     public function run()
     {
         $envService = new EnvEditor();
+        $adminEmail = env('ADMIN_EMAIL') ?: 'admin@example.com';
         $admin      = User::create([
-            'name'              => 'John Doe',
-            'email'             => 'admin@example.com',
+            'name'              => 'Super Admin',
+            'email'             => $adminEmail,
             'phone'             => '1254875855',
             'username'          => 'admin',
             'email_verified_at' => now(),

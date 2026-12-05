@@ -9,9 +9,11 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->decimal('pos_received_amount', 19, 6)->after('pos_payment_method')->nullable()->default(0);
-        });
+        if (!Schema::hasColumn('orders', 'pos_received_amount')) {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->decimal('pos_received_amount', 19, 6)->after('pos_payment_method')->nullable()->default(0);
+            });
+        }
     }
 
     public function down(): void

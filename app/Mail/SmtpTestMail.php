@@ -24,10 +24,14 @@ class SmtpTestMail extends Mailable
     {
         $logo = ThemeSetting::where('key', 'theme_logo')->first();
 
+        $companyName = \Smartisan\Settings\Facades\Settings::group('company')->get('company_name')
+            ?: config('app.name', 'Restaurant');
+
         return $this
-            ->subject('[SMTP Test] Connection Successful - ' . config('app.name', 'Bwibo Restaurant'))
+            ->subject('[SMTP Test] Connection Successful - ' . $companyName)
             ->view('emails.smtpTest', [
                 'logoUrl'        => $logo?->logo,
+                'companyName'    => $companyName,
                 'configDetails'  => $this->configDetails,
                 'recipientEmail' => $this->recipientEmail,
                 'timestamp'      => now()->format('d M Y, h:i:s A T'),

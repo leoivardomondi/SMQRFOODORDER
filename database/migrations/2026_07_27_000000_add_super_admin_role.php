@@ -9,8 +9,6 @@ use Spatie\Permission\PermissionRegistrar;
 
 return new class extends Migration
 {
-    private const SUPER_ADMIN_EMAIL = 'leoivardomondi@seamlessqrcode.com';
-
     public function up(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -30,23 +28,20 @@ return new class extends Migration
             );
         }
 
-        $owner = User::withoutGlobalScopes()
-            ->where('email', self::SUPER_ADMIN_EMAIL)
-            ->first();
+        $ownerEmail = env('ADMIN_EMAIL');
+        $owner = !blank($ownerEmail)
+            ? User::withoutGlobalScopes()->where('email', $ownerEmail)->first()
+            : null;
 
-        if (!$owner) {
-            throw new RuntimeException(
-                'Cannot assign Super Admin: no user exists with email ' . self::SUPER_ADMIN_EMAIL
-            );
+        if ($owner) {
+            User::withoutGlobalScopes()
+                ->whereHas('roles', fn ($query) => $query->where('roles.id', $superAdmin->id))
+                ->where('users.id', '!=', $owner->id)
+                ->get()
+                ->each(fn (User $user) => $user->removeRole($superAdmin));
+
+            $owner->syncRoles([$superAdmin]);
         }
-
-        User::withoutGlobalScopes()
-            ->whereHas('roles', fn ($query) => $query->where('roles.id', $superAdmin->id))
-            ->where('users.id', '!=', $owner->id)
-            ->get()
-            ->each(fn (User $user) => $user->removeRole($superAdmin));
-
-        $owner->syncRoles([$superAdmin]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

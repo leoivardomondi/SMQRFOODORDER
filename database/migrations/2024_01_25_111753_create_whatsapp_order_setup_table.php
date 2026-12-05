@@ -12,17 +12,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('whatsapp_order_setup', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('branch_id')->constrained('branches');
-            $table->string('phone');
-            $table->unsignedTinyInteger('status')->default(Status::ACTIVE)->comment(Status::ACTIVE.'='.trans('statuse.'.Status::ACTIVE).', ' .Status::INACTIVE.'='.trans('statuse.'.Status::INACTIVE));
-            $table->string('creator_type',)->nullable();
-            $table->bigInteger('creator_id',)->nullable();
-            $table->string('editor_type',)->nullable();
-            $table->bigInteger('editor_id',)->nullable(); 
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('whatsapp_order_setup')) {
+            Schema::create('whatsapp_order_setup', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('branch_id')->constrained('branches');
+                $table->string('phone');
+                $table->unsignedTinyInteger('status')->default(Status::ACTIVE)->comment(Status::ACTIVE.'='.trans('statuse.'.Status::ACTIVE).', ' .Status::INACTIVE.'='.trans('statuse.'.Status::INACTIVE));
+                $table->string('creator_type',)->nullable();
+                $table->bigInteger('creator_id',)->nullable();
+                $table->string('editor_type',)->nullable();
+                $table->bigInteger('editor_id',)->nullable(); 
+                $table->timestamps();
+            });
+        }
     }
 
     /**

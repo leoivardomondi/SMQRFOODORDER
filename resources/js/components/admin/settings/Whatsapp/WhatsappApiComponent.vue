@@ -36,7 +36,7 @@
                     <div class="form-col-12 sm:form-col-6">
                         <label for="whatsapp_recipient_phone" class="db-field-title">Recipient Phone Number (Restaurant's WhatsApp)</label>
                         <input v-model="form.whatsapp_recipient_phone" v-bind:class="errors.whatsapp_recipient_phone ? 'invalid' : ''" type="text"
-                            id="whatsapp_recipient_phone" class="db-field-control" placeholder="e.g. +254700000000" />
+                            id="whatsapp_recipient_phone" class="db-field-control" placeholder="e.g. +15550100000" />
                         <small class="db-field-alert" v-if="errors.whatsapp_recipient_phone">{{ errors.whatsapp_recipient_phone[0] }}</small>
                     </div>
 

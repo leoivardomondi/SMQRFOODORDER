@@ -35,10 +35,29 @@ class WeatherService
 
     private function fetchLiveWeatherFromApi(?Branch $branch): array
     {
-        $lat        = $branch?->latitude ?? -1.2621325;
-        $lng        = $branch?->longitude ?? 36.774585;
-        $branchName = $branch?->name ?? Settings::group('company')->get('company_name', 'Restaurant');
-        $city       = $branch?->city ?? 'Nairobi';
+        $lat        = $branch?->latitude ?: env('WEATHER_DEFAULT_LAT');
+        $lng        = $branch?->longitude ?: env('WEATHER_DEFAULT_LNG');
+        $branchName = $branch?->name ?? Settings::group('company')->get('company_name', config('app.name', 'Restaurant'));
+        $city       = $branch?->city ?? Settings::group('company')->get('company_city', '');
+
+        if (blank($lat) || blank($lng)) {
+            return [
+                'status'         => false,
+                'branch_id'      => $branch?->id,
+                'branch_name'    => $branchName,
+                'city'           => $city,
+                'temp_c'         => null,
+                'weather_code'   => null,
+                'condition_text' => null,
+                'icon'           => null,
+                'fa_icon'        => null,
+                'is_raining'     => false,
+                'humidity'       => null,
+                'wind_speed_kmh' => null,
+                'rain_advisory'  => null,
+                'fetched_at'     => now()->format('H:i'),
+            ];
+        }
 
         try {
             $url      = "https://api.open-meteo.com/v1/forecast?latitude={$lat}&longitude={$lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m";

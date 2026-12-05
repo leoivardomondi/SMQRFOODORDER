@@ -38,7 +38,7 @@
                 <tr>
                     <td align="center" style="background:#080808; border-top:8px solid #c7ad5b; padding:26px 24px 22px;">
                         @if($logoUrl)
-                            <img src="{{ $logoUrl }}" width="96" alt="Bwibo Restaurant" style="display:block; width:96px; max-width:96px; height:auto; margin:0 auto 14px; border:0;">
+                            <img src="{{ $logoUrl }}" width="96" alt="{{ $order->branch?->name ?? config('app.name', 'Restaurant') }}" style="display:block; width:96px; max-width:96px; height:auto; margin:0 auto 14px; border:0;">
                         @endif
                         <div style="color:#ffffff; font-size:23px; line-height:30px; font-weight:700; letter-spacing:.4px;">{{ $order->branch?->name ?? config('app.name') }}</div>
                         <div style="color:#c7ad5b; font-size:13px; line-height:20px; text-transform:uppercase; letter-spacing:2px;">Order Notification</div>
@@ -128,7 +128,7 @@
                             @endif
                             <tr style="background:#faf7ee;">
                                 <td class="summary-label" style="padding:16px 18px; color:#171717; font-size:16px; font-weight:700;">Total{{ $isPaid ? ' paid' : '' }}</td>
-                                <td class="summary-value" align="right" style="padding:16px 18px; color:#171717; font-size:20px; font-weight:800;">KSh {{ number_format((float) $order->total, 2) }}</td>
+                                <td class="summary-value" align="right" style="padding:16px 18px; color:#171717; font-size:20px; font-weight:800;">{{ \App\Libraries\AppLibrary::currencyAmountFormat($order->total) }}</td>
                             </tr>
                         </table>
                     </td>
@@ -140,7 +140,7 @@
                             @foreach($order->orderItems as $orderItem)
                                 <tr>
                                     <td style="padding:11px 14px; border-bottom:1px solid #ece7da; color:#171717; font-size:14px;">{{ $orderItem->quantity }} × {{ $orderItem->orderItem?->name ?? 'Item' }}@if($orderItem->instruction)<br><span style="color:#777777; font-size:12px;">Note: {{ $orderItem->instruction }}</span>@endif</td>
-                                    <td align="right" style="padding:11px 14px; border-bottom:1px solid #ece7da; color:#171717; font-size:14px; font-weight:600;">KSh {{ number_format((float) $orderItem->total_price, 2) }}</td>
+                                    <td align="right" style="padding:11px 14px; border-bottom:1px solid #ece7da; color:#171717; font-size:14px; font-weight:600;">{{ \App\Libraries\AppLibrary::currencyAmountFormat($orderItem->total_price) }}</td>
                                 </tr>
                             @endforeach
                         </table>

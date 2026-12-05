@@ -37,7 +37,10 @@ class Paystack extends PaymentAbstract
         try {
             $secretKey = trim($this->paymentGatewayOption['paystack_secret_key'] ?? '');
             $baseUrl = rtrim($this->paymentGatewayOption['paystack_payment_url'] ?? 'https://api.paystack.co', '/');
-            $email = $order?->user?->email ?? $order->email ?? 'bwibomarketing@gmail.com';
+            $fallbackEmail = Settings::group('company')->get('company_email')
+                ?: config('mail.from.address')
+                ?: ('customer' . $order->id . '@example.com');
+            $email = $order?->user?->email ?? $order->email ?? $fallbackEmail;
 
             if (blank($secretKey)) {
                 return redirect()->route('payment.index', ['order' => $order])->with(

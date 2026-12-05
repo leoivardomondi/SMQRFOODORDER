@@ -117,7 +117,7 @@ class Pesapal extends PaymentAbstract
             $token = $this->getAccessToken();
             $ipnId = $this->getOrRegisterIpnId($token);
 
-            $currencyCode = 'KES';
+            $currencyCode = env('CURRENCY', 'USD');
             $currencyId   = Settings::group('site')->get('site_default_currency');
             if (!blank($currencyId)) {
                 $currency = Currency::find($currencyId);
@@ -135,7 +135,9 @@ class Pesapal extends PaymentAbstract
 
             $userEmail = $order?->user?->email ?? $order->email ?? '';
             if (blank($userEmail)) {
-                $userEmail = 'customer' . $order->id . '@bwibo.restaurant';
+                $userEmail = Settings::group('company')->get('company_email')
+                    ?: config('mail.from.address')
+                    ?: ('customer' . $order->id . '@example.com');
             }
 
             $userPhone = $order?->user?->phone ?? $order->phone ?? '';

@@ -251,8 +251,8 @@
     const receiptStoreUrl = @json($receiptStoreUrl ?? '');
     const receiptLogoUrl = @json($logo->logo);
     const brandName = @json($company['company_name'] ?? 'Restaurant');
-    const brandPrimary = @json($theme['theme_primary_color'] ?? '#0f766e');
-    const brandHeading = @json($theme['theme_heading_color'] ?? '#1f1f39');
+    const brandPrimary = @json($theme['theme_primary_color'] ?? '#c6a15b');
+    const brandHeading = @json($theme['theme_heading_color'] ?? '#111827');
 
     function wrapReceiptLine(context, text, maxWidth) {
         if (!text) return [''];

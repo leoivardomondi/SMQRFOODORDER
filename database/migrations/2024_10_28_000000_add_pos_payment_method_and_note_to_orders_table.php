@@ -11,8 +11,12 @@ return new class extends Migration
     public function up(): void 
     {
         Schema::table('orders', function(Blueprint $table){
-            $table->tinyInteger('pos_payment_method')->after('payment_method')->nullable();
-            $table->string('pos_payment_note', 200)->after('pos_payment_method')->nullable();
+            if (!Schema::hasColumn('orders', 'pos_payment_method')) {
+                $table->tinyInteger('pos_payment_method')->after('payment_method')->nullable();
+            }
+            if (!Schema::hasColumn('orders', 'pos_payment_note')) {
+                $table->string('pos_payment_note', 200)->after('pos_payment_method')->nullable();
+            }
         });
     }
 

@@ -14,9 +14,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('item_categories', function (Blueprint $table) {
-            $table->unsignedBigInteger('sort')->after('status')->default(1);
-        });
+        if (!Schema::hasColumn('item_categories', 'sort')) {
+            Schema::table('item_categories', function (Blueprint $table) {
+                $table->unsignedBigInteger('sort')->after('status')->default(1);
+            });
+        }
     }
 
     /**

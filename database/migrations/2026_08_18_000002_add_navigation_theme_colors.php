@@ -7,8 +7,8 @@ return new class extends Migration
 {
     private const DEFAULTS = [
         'theme_nav_background_color' => '#ffffff',
-        'theme_nav_text_color' => '#6e7191',
-        'theme_nav_active_color' => '#115e59',
+        'theme_nav_text_color' => '#334155',
+        'theme_nav_active_color' => '#c6a15b',
     ];
 
     public function up(): void

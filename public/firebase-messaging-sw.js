@@ -1,17 +1,18 @@
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
 importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 let config = {
-        apiKey: "AIzaSyADNjUDQW5Wq1RvR-2y3Eu552KRxz56ttk",
-        authDomain: "bwibo-smqr.firebaseapp.com",
-        projectId: "bwibo-smqr",
-        storageBucket: "bwibo-smqr.firebasestorage.app",
-        messagingSenderId: "839227996849",
-        appId: "1:839227996849:web:309e15f4be4560bb394090",
-        measurementId: "G-N1XXPSD5W3",
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: "",
+        measurementId: "",
  };
+let backgroundOrderCount = 0;
+if (config.apiKey) {
 firebase.initializeApp(config);
 const messaging = firebase.messaging();
-let backgroundOrderCount = 0;
 
 messaging.onBackgroundMessage(async (payload) => {
     const notificationTitle = payload.notification?.title || payload.data?.title || 'New Order';
@@ -22,7 +23,7 @@ messaging.onBackgroundMessage(async (payload) => {
         body: payload.notification?.body || payload.data?.body || '',
         icon: payload.notification?.image || '/images/default/firebase-logo.png',
         badge: '/images/default/firebase-logo.png',
-        tag: isNewOrder ? 'bwibo-new-order' : (payload.data?.topicName || 'bwibo-notification'),
+        tag: isNewOrder ? 'app-new-order' : (payload.data?.topicName || 'app-notification'),
         renotify: true,
         requireInteraction: isNewOrder,
         vibrate: isNewOrder ? [500, 180, 500, 180, 800] : [250],
@@ -49,6 +50,7 @@ messaging.onBackgroundMessage(async (payload) => {
 
     await self.registration.showNotification(notificationTitle, notificationOptions);
 });
+}
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();

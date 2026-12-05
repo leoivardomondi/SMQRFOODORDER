@@ -99,7 +99,7 @@ class MailService
                         'order_serial_no' => $order->order_serial_no,
                         'customer_name'   => $order->user?->name ?? 'Guest',
                         'customer_email'  => $order->user?->email,
-                        'total_formatted' => 'KSh ' . number_format((float) $order->total, 2),
+                        'total_formatted' => \App\Libraries\AppLibrary::currencyAmountFormat($order->total),
                         'branch_name'     => $order->branch?->name ?? 'Main Branch',
                         'branch_id'       => $order->branch_id,
                         'order_datetime'  => $order->order_datetime,
@@ -248,9 +248,11 @@ class MailService
         }
     }
 
-    private function createMockOrder($branchId = null, $email = 'manager@bwibo.com')
+    private function createMockOrder($branchId = null, $email = 'manager@example.com')
     {
         $branch = $branchId ? Branch::find($branchId) : Branch::first();
+        $companyName = Settings::group('company')->get('company_name') ?: config('app.name', 'Restaurant');
+        $companyAddress = Settings::group('company')->get('company_address') ?: '123 Main Street';
 
         $order = new FrontendOrder();
         $order->id = 99999;
@@ -264,20 +266,20 @@ class MailService
 
         $mockUser = (object)[
             'name'  => 'John Doe (Sample Customer)',
-            'phone' => '+254 712 345 678',
+            'phone' => Settings::group('company')->get('company_phone') ?: '+1 555 010 0000',
             'email' => $email,
         ];
         $order->setRelation('user', $mockUser);
 
-        $mockBranch = $branch ?? (object)['name' => 'Bwibo Restaurant (Main Branch)'];
+        $mockBranch = $branch ?? (object)['name' => "{$companyName} (Main Branch)"];
         $order->setRelation('branch', $mockBranch);
 
         $mockAddress = (object)[
             'label'     => 'Office',
-            'address'   => 'Lavington, James Gichuru Road',
+            'address'   => $branch?->address ?: $companyAddress,
             'apartment' => 'Building 3, 2nd Floor',
-            'latitude'  => '-1.286389',
-            'longitude' => '36.817223',
+            'latitude'  => $branch?->latitude ?? '',
+            'longitude' => $branch?->longitude ?? '',
         ];
         $order->setRelation('address', $mockAddress);
 
@@ -285,22 +287,22 @@ class MailService
             (object)[
                 'quantity'    => 2,
                 'total_price' => 1100.00,
-                'instruction' => 'Medium rare, extra spicy salsa',
-                'orderItem'   => (object)['name' => 'Signature Beef Burger Platter'],
+                'instruction' => 'Medium rare, extra sauce',
+                'orderItem'   => (object)['name' => 'Signature Platter'],
             ],
             (object)[
                 'quantity'    => 1,
                 'total_price' => 350.00,
                 'instruction' => 'Chilled with ice',
-                'orderItem'   => (object)['name' => 'Fresh Passion Juice (500ml)'],
+                'orderItem'   => (object)['name' => 'House Beverage (500ml)'],
             ],
         ]);
         $order->setRelation('orderItems', $mockItems);
 
         $mockTransaction = (object)[
-            'payment_method' => 'M-Pesa',
-            'provider_name'  => 'Daraja STK',
-            'transaction_no' => 'QGH7' . rand(10000, 99999) . 'TY',
+            'payment_method' => 'Online Payment',
+            'provider_name'  => 'Gateway Test',
+            'transaction_no' => 'TXN-' . rand(100000, 999999),
             'created_at'     => now(),
         ];
         $order->setRelation('transaction', $mockTransaction);

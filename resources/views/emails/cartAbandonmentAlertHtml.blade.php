@@ -71,15 +71,15 @@
             @endif
 
             @php
-                $cleanPhone = preg_replace('/[^0-9]/', '', $customerPhone);
-                if (strlen($cleanPhone) === 9 && str_starts_with($cleanPhone, '7')) {
-                    $cleanPhone = '254' . $cleanPhone;
-                } elseif (strlen($cleanPhone) === 10 && str_starts_with($cleanPhone, '07')) {
-                    $cleanPhone = '254' . substr($cleanPhone, 1);
+                $brandName = $branch?->name ?: \Smartisan\Settings\Facades\Settings::group('company')->get('company_name') ?: config('app.name', 'our restaurant');
+                $defaultCountryCode = preg_replace('/[^0-9]/', '', (string) (\Smartisan\Settings\Facades\Settings::group('company')->get('company_country_code') ?: ''));
+                $cleanPhone = preg_replace('/[^0-9]/', '', (string) $customerPhone);
+                if ($defaultCountryCode !== '' && str_starts_with($cleanPhone, '0')) {
+                    $cleanPhone = $defaultCountryCode . ltrim($cleanPhone, '0');
                 }
             @endphp
             <div style="margin-top:12px;">
-                <a href="https://wa.me/{{ $cleanPhone }}?text=Hi%20{{ urlencode($customerName) }},%20we%20noticed%20you%20were%20ordering%20from%20{{ urlencode($branch ? $branch->name : 'Bwibo') }}!%20Can%20we%20help%20you%20complete%20your%20order?" target="_blank" class="whatsapp-btn">
+                <a href="https://wa.me/{{ $cleanPhone }}?text=Hi%20{{ urlencode($customerName) }},%20we%20noticed%20you%20were%20ordering%20from%20{{ urlencode($brandName) }}!%20Can%20we%20help%20you%20complete%20your%20order?" target="_blank" class="whatsapp-btn">
                     💬 Contact via WhatsApp
                 </a>
             </div>
@@ -106,7 +106,7 @@
                     </td>
                     <td style="text-align: center; font-weight: bold;">{{ $item['quantity'] ?? 1 }}</td>
                     <td style="text-align: right; font-weight: bold;">
-                        {{ isset($item['currency_price']) ? $item['currency_price'] : (isset($item['total']) ? 'KES '.$item['total'] : 'N/A') }}
+                        {{ isset($item['currency_price']) ? $item['currency_price'] : (isset($item['total']) ? \App\Libraries\AppLibrary::currencyAmountFormat($item['total']) : 'N/A') }}
                     </td>
                 </tr>
                 @endforeach
@@ -115,7 +115,7 @@
 
         <!-- Total Box -->
         <div class="total-box">
-            Estimated Abandoned Cart Total: <span>KES {{ number_format($total, 2) }}</span>
+            Estimated Abandoned Cart Total: <span>{{ \App\Libraries\AppLibrary::currencyAmountFormat($total) }}</span>
         </div>
     </div>
 

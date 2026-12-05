@@ -91,7 +91,14 @@ export default {
         canStart() { return [this.status.ACCEPT, this.status.PREPARING, this.status.PREPARED].includes(this.order.status); },
         canDeliver() { return this.order.status === this.status.OUT_FOR_DELIVERY; },
         customerPhone() { return `${this.order.user?.country_code || ''}${this.order.user?.phone || ''}`.replace(/\s+/g, ''); },
-        whatsappPhone() { return this.customerPhone.replace(/^\+/, '').replace(/^(254)0/, '$1'); },
+        whatsappPhone() {
+            const code = String(this.order.user?.country_code || '').replace(/\D/g, '');
+            const raw = String(this.order.user?.phone || '').replace(/\D/g, '');
+            if (!raw) return '';
+            if (code && raw.startsWith('0')) return `${code}${raw.replace(/^0+/, '')}`;
+            if (code && !raw.startsWith(code)) return `${code}${raw}`;
+            return raw;
+        },
         mapUrl() {
             const address = this.order.order_address;
             if (!address) return null;

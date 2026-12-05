@@ -163,7 +163,7 @@ router.onError((error, to) => {
     }
 
     const target = to?.fullPath || window.location.pathname + window.location.search;
-    const reloadKey = 'bwibo-stale-chunk-reload';
+    const reloadKey = 'app-stale-chunk-reload';
 
     if (sessionStorage.getItem(reloadKey) !== target) {
         sessionStorage.setItem(reloadKey, target);
@@ -174,7 +174,7 @@ router.onError((error, to) => {
 });
 
 router.afterEach((to, from) => {
-    sessionStorage.removeItem('bwibo-stale-chunk-reload');
+    sessionStorage.removeItem('app-stale-chunk-reload');
     const dbMain = document.querySelector('.db-main');
     if (dbMain) {
         dbMain.scrollTop = 0;

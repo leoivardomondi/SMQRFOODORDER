@@ -19,9 +19,9 @@ Delivery address: {{ $order->address?->label ? $order->address->label . ': ' : '
 @endif
 Items:
 @foreach($order->orderItems as $orderItem)
-- {{ $orderItem->quantity }} x {{ $orderItem->orderItem?->name ?? 'Item' }}: KSh {{ number_format((float) $orderItem->total_price, 2) }}
+- {{ $orderItem->quantity }} x {{ $orderItem->orderItem?->name ?? 'Item' }}: {{ \App\Libraries\AppLibrary::currencyAmountFormat($orderItem->total_price) }}
 @endforeach
-Total: KSh {{ number_format((float) $order->total, 2) }}
+Total: {{ \App\Libraries\AppLibrary::currencyAmountFormat($order->total) }}
 @if($order->transaction)
 Payment Gateway: {{ ucfirst($order->transaction->payment_method) }}{{ !blank($order->transaction->provider_name) ? ' (' . $order->transaction->provider_name . ')' : '' }}
 Transaction Ref: {{ $order->transaction->transaction_no }}

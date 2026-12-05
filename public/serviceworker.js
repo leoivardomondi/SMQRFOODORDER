@@ -1,4 +1,4 @@
-var staticCacheName = "bwibo-pwa-v3";
+var staticCacheName = "app-pwa-v1";
 var filesToCache = [
     '/offline.html',
     '/images/icons/icon-72x72.png',
@@ -20,7 +20,7 @@ self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys().then(cacheNames => Promise.all(
             cacheNames
-                .filter(cacheName => cacheName.startsWith("pwa-") || cacheName.startsWith("bwibo-pwa-"))
+                .filter(cacheName => cacheName.startsWith("pwa-") || cacheName.startsWith("bwibo-pwa-") || cacheName.startsWith("app-pwa-"))
                 .filter(cacheName => cacheName !== staticCacheName)
                 .map(cacheName => caches.delete(cacheName))
         )).then(() => self.clients.claim())

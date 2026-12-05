@@ -279,7 +279,7 @@ class PaymentController extends Controller
         ];
 
         if (!blank($order->transaction?->provider_receipt) && $order->transaction->provider_receipt !== $order->transaction->transaction_no) {
-            $lines[] = 'M-PESA receipt: ' . $order->transaction->provider_receipt;
+            $lines[] = 'Payment receipt: ' . $order->transaction->provider_receipt;
         }
         if (!blank($order->transaction?->payer_phone)) {
             $lines[] = 'Paying contact: ' . $order->transaction->payer_phone;
@@ -295,7 +295,7 @@ class PaymentController extends Controller
 
         foreach ($order->orderItems as $index => $item) {
             $lines[] = ($index + 1) . ') ' . $item->quantity . ' x ' . ($item->orderItem?->name ?? 'Item') .
-                ' - KSh ' . number_format((float) $item->total_price, 2);
+                ' - ' . AppLibrary::currencyAmountFormat($item->total_price);
 
             foreach ((array) json_decode($item->item_variations ?: '[]', true) as $variation) {
                 $lines[] = '   ' . ($variation['variation_name'] ?? 'Option') . ': ' . ($variation['name'] ?? '');
@@ -310,10 +310,10 @@ class PaymentController extends Controller
 
         array_push($lines,
             '--------------------------',
-            'Subtotal: KSh ' . number_format((float) $order->subtotal, 2),
-            'Discount: KSh ' . number_format((float) $order->discount, 2),
-            'Delivery: KSh ' . number_format((float) $order->delivery_charge, 2),
-            'TOTAL PAID: KSh ' . number_format((float) $order->total, 2),
+            'Subtotal: ' . AppLibrary::currencyAmountFormat($order->subtotal),
+            'Discount: ' . AppLibrary::currencyAmountFormat($order->discount),
+            'Delivery: ' . AppLibrary::currencyAmountFormat($order->delivery_charge),
+            'TOTAL PAID: ' . AppLibrary::currencyAmountFormat($order->total),
             '',
             'CUSTOMER',
             'Name: ' . ($order->user?->name ?? 'Guest'),
