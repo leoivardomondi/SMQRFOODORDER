@@ -84,6 +84,70 @@ class ItemService
         }
     }
 
+    /**
+     * Fetch the full menu (all matching items across all pages and weekdays),
+     * eager-loading category, extras, options (variations + attributes), and addons,
+     * grouped neatly by category order and item name for Excel export.
+     *
+     * @throws Exception
+     */
+    public function exportList(PaginateRequest $request)
+    {
+        try {
+            $requests = $request->all();
+
+            return Item::query()
+                ->select('items.*')
+                ->leftJoin('item_categories', 'items.item_category_id', '=', 'item_categories.id')
+                ->with([
+                    'category',
+                    'branch',
+                    'tax',
+                    'extras',
+                    'variations.itemAttribute',
+                    'addons.addonItem',
+                ])
+                ->where(function ($query) use ($requests) {
+                    foreach ($requests as $key => $value) {
+                        if (!in_array($key, $this->itemFilter, true) || $value === null || $value === '') {
+                            continue;
+                        }
+
+                        if ($key === 'except') {
+                            $explodes = array_filter(explode('|', (string) $value));
+                            foreach ($explodes as $explode) {
+                                $query->where('items.id', '!=', $explode);
+                            }
+                        } elseif ($key === 'branch_id') {
+                            $branchId = (int) $value;
+                            if ($branchId > 0) {
+                                $query->where(function ($q) use ($branchId) {
+                                    $q->where('items.branch_id', 0)
+                                        ->orWhereNull('items.branch_id')
+                                        ->orWhere('items.branch_id', $branchId);
+                                });
+                            } else {
+                                $query->where(function ($q) {
+                                    $q->where('items.branch_id', 0)->orWhereNull('items.branch_id');
+                                });
+                            }
+                        } elseif ($key === 'item_category_id' || $key === 'status' || $key === 'tax_id' || $key === 'item_type' || $key === 'is_featured') {
+                            $query->where('items.' . $key, $value);
+                        } else {
+                            $query->where('items.' . $key, 'like', '%' . $value . '%');
+                        }
+                    }
+                })
+                ->orderByRaw('COALESCE(item_categories.sort, 999999) ASC')
+                ->orderBy('item_categories.name', 'asc')
+                ->orderBy('items.name', 'asc')
+                ->get();
+        } catch (Exception $exception) {
+            Log::info($exception->getMessage());
+            throw new Exception($exception->getMessage(), 422);
+        }
+    }
+
     public function simpleList(PaginateRequest $request)
     {
         try {

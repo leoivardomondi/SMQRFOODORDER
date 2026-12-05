@@ -21,26 +21,33 @@ class SiteTableSeeder extends Seeder
     public function run()
     {
         $envService = new EnvEditor();
+        $timezone = env('TIMEZONE') ?: 'UTC';
+        $currencyCode = strtoupper((string) (env('CURRENCY') ?: 'USD'));
+        $currencyModel = Currency::where('code', $currencyCode)->first() ?? Currency::first();
+        $currencyId = $currencyModel?->id ?? 1;
+        $currencySymbol = env('CURRENCY_SYMBOL') ?: ($currencyModel?->symbol ?? '$');
+        $currencyPosition = env('CURRENCY_POSITION') ?: CurrencyPosition::LEFT;
+        $decimalPoint = env('CURRENCY_DECIMAL_POINT', '2');
+        $dateFormat = env('DATE_FORMAT') ?: 'd-m-Y';
+        $timeFormat = env('TIME_FORMAT') ?: 'h:i A';
+        $appName = env('APP_NAME') ?: 'Our Restaurant';
+
         Settings::group('site')->set([
-            'site_date_format'               => 'd-m-Y',
-            'site_time_format'               => 'h:i A',
-            'site_default_timezone'          => 'Asia/Dhaka',
+            'site_date_format'               => $dateFormat,
+            'site_time_format'               => $timeFormat,
+            'site_default_timezone'          => $timezone,
             'site_default_branch'            => 1,
-            'site_default_currency'          => 1,
-            'site_default_currency_symbol'   => '$',
-            'site_currency_position'         => CurrencyPosition::LEFT,
-            'site_digit_after_decimal_point' => '2',
+            'site_default_currency'          => $currencyId,
+            'site_default_currency_symbol'   => $currencySymbol,
+            'site_currency_position'         => $currencyPosition,
+            'site_digit_after_decimal_point' => (string) $decimalPoint,
             'site_email_verification'        => Activity::ENABLE,
             'site_phone_verification'        => Activity::DISABLE,
             'site_default_language'          => 1,
-            'site_google_map_key'            => $envService->getValue(
-                'DEMO'
-            ) ? 'Fake-map-key' : '',
-            'site_android_app_link'          => $envService->getValue('DEMO') ? 'http://android.com' : '',
-            'site_ios_app_link'              => $envService->getValue('DEMO') ? 'http://ios.com' : '',
-            'site_copyright'                 => $envService->getValue(
-                'DEMO'
-            ) ? '© FoodAppi by iNiLabs 2025, All Rights Reserved' : '',
+            'site_google_map_key'            => env('MIX_GOOGLE_MAP_KEY') ?: '',
+            'site_android_app_link'          => '',
+            'site_ios_app_link'              => '',
+            'site_copyright'                 => '© ' . $appName . ' ' . date('Y') . ', All Rights Reserved',
             'site_language_switch'           => Activity::ENABLE,
             'site_app_debug'                 => Activity::DISABLE,
             'site_auto_update'               => Activity::DISABLE,
@@ -52,13 +59,13 @@ class SiteTableSeeder extends Seeder
 
         $envService->addData([
             'APP_DEBUG'              => 'false',
-            'TIMEZONE'               => 'Asia/Dhaka',
-            'CURRENCY'               => 'USD',
-            'CURRENCY_SYMBOL'        => '$',
-            'CURRENCY_POSITION'      => '5',
-            'CURRENCY_DECIMAL_POINT' => '2',
-            'DATE_FORMAT'            => 'd-m-Y',
-            'TIME_FORMAT'            => 'h:i A'
+            'TIMEZONE'               => $timezone,
+            'CURRENCY'               => $currencyModel?->code ?? $currencyCode,
+            'CURRENCY_SYMBOL'        => $currencySymbol,
+            'CURRENCY_POSITION'      => (string) $currencyPosition,
+            'CURRENCY_DECIMAL_POINT' => (string) $decimalPoint,
+            'DATE_FORMAT'            => $dateFormat,
+            'TIME_FORMAT'            => $timeFormat
         ]);
         Artisan::call('optimize:clear');
     }

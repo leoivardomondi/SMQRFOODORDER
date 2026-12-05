@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'name' => env('APP_NAME', 'FoodAppi'),
+    'name' => env('APP_NAME', 'Restaurant'),
     'manifest' => [
-        'name' => env('APP_NAME', 'FoodAppi'),
-        'short_name' => env('APP_NAME', 'FoodAppi'),
+        'name' => env('APP_NAME', 'Restaurant'),
+        'short_name' => env('APP_NAME', 'Restaurant'),
         'start_url' => '/',
         'background_color' => '#ffffff',
         'theme_color' => '#000000',
@@ -59,8 +59,8 @@ return [
         ],
         'shortcuts' => [
             [
-                'name' => env('APP_NAME', 'FoodAppi'),
-                'description' => env('APP_NAME', 'FoodAppi'),
+                'name' => env('APP_NAME', 'Restaurant'),
+                'description' => env('APP_NAME', 'Restaurant'),
                 'url' => '/',
                 'icons' => [
                     "src" => env('D_72x72', '/images/icons/icon-72x72.png'),

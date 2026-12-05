@@ -110,7 +110,10 @@ class PaymentService
 
             $companyName = \Smartisan\Settings\Facades\Settings::group('company')->get('company_name')
                 ?: config('app.name', 'Our Restaurant');
-            $paymentUrl = route('payment.index', ['order' => $order]);
+            $customPayBase = trim((string) env('WHATSAPP_PAY_BASE_URL', ''));
+            $paymentUrl = $customPayBase !== ''
+                ? $customPayBase . $order->id
+                : route('payment.index', ['order' => $order]);
 
             foreach ($order->orderItems as $item) {
                 $itemsString .= "🔘 " . $item->quantity . " X " . ($item->orderItem?->name ?? 'Item') . " - " . \App\Libraries\AppLibrary::currencyAmountFormat($item->price) . "\n";

@@ -412,19 +412,20 @@ export default {
         },
         xls: function () {
             this.loading.isActive = true;
-            this.$store.dispatch("item/export", this.props.search).then((res) => {
+            const exportParams = { ...this.props.search, paginate: 0 };
+            this.$store.dispatch("item/export", exportParams).then((res) => {
                 this.loading.isActive = false;
                 const blob = new Blob([res.data], {
                     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 });
                 const link = document.createElement("a");
                 link.href = URL.createObjectURL(blob);
-                link.download = this.$t("menu.items");
+                link.download = "Menu.xlsx";
                 link.click();
                 URL.revokeObjectURL(link.href);
             }).catch((err) => {
                 this.loading.isActive = false;
-                alertService.error(err.response.data.message);
+                alertService.error(err.response?.data?.message || "Failed to export menu.");
             });
         },
         uploadModal: function (id) {

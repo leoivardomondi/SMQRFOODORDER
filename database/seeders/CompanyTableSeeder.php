@@ -17,22 +17,29 @@ class CompanyTableSeeder extends Seeder
      */
     public function run()
     {
+        $appName = env('APP_NAME');
+        $companyName = (!blank($appName) && $appName !== 'Laravel') ? $appName : 'My Restaurant';
+        $companyEmail = env('ADMIN_EMAIL') ?: 'info@example.com';
+        $companyWebsite = env('APP_URL') ?: '';
+
         Settings::group('company')->set([
-            'company_name'         => 'FoodAppi - PWA Online Food Ordering System and Restaurant Management System with POS',
-            'company_email'        => 'info@inilabs.net',
-            'company_phone'        => '+13333846282',
-            'company_website'      => 'https://foodappi.dev',
-            'company_city'         => 'Mirpur 1',
-            'company_state'        => 'Dhaka',
-            'company_country_code' => 'BGD',
-            'company_zip_code'     => '1216',
-            'company_address'      => 'House : 25, Road No: 2, Block A, Mirpur-1, Dhaka 1216'
+            'company_name'         => $companyName,
+            'company_email'        => $companyEmail,
+            'company_phone'        => '',
+            'company_website'      => $companyWebsite,
+            'company_city'         => '',
+            'company_state'        => '',
+            'company_country_code' => '',
+            'company_zip_code'     => '',
+            'company_address'      => ''
         ]);
 
-        $envService = new EnvEditor();
-        $envService->addData([
-            'APP_NAME' => "FoodAppi - PWA Online Food Ordering System and Restaurant Management System with POS"
-        ]);
+        if (blank($appName) || $appName === 'Laravel') {
+            $envService = new EnvEditor();
+            $envService->addData([
+                'APP_NAME' => $companyName
+            ]);
+        }
         Artisan::call('optimize:clear');
     }
 }

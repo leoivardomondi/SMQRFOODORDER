@@ -21,26 +21,16 @@ class MailTableSeeder extends Seeder
         $envService = new EnvEditor();
 
         Settings::group('mail')->set([
-            'mail_mailer'     => 'smtp',
-            'mail_host'       => $envService->getValue('DEMO') ? 'mail.inilabs.dev' : '',
-            'mail_port'       => $envService->getValue('DEMO') ? '465' : '',
-            'mail_username'   => $envService->getValue('DEMO') ? 'inilabsd@inilabs.dev' : '',
-            'mail_password'   => $envService->getValue('DEMO') ? 'rb-XO$3~dc4q' : '',
-            'mail_encryption' => $envService->getValue('DEMO') ? 'ssl' : '',
-            'mail_from_name'  => $envService->getValue('DEMO') ? 'FoodAppi - Inilabs Food Manager' : '',
-            'mail_from_email' => $envService->getValue('DEMO') ? 'inilabsd@inilabs.dev' : ''
+            'mail_mailer'     => env('MAIL_MAILER', 'smtp'),
+            'mail_host'       => env('MAIL_HOST', ''),
+            'mail_port'       => env('MAIL_PORT', ''),
+            'mail_username'   => env('MAIL_USERNAME', ''),
+            'mail_password'   => env('MAIL_PASSWORD', ''),
+            'mail_encryption' => env('MAIL_ENCRYPTION', ''),
+            'mail_from_name'  => env('MAIL_FROM_NAME', env('APP_NAME', '')),
+            'mail_from_email' => env('MAIL_FROM_ADDRESS', '')
         ]);
 
-        $envService->addData([
-            'MAIL_MAILER'       => 'smtp',
-            'MAIL_HOST'         => $envService->getValue('DEMO') ? 'mail.inilabs.dev' : '',
-            'MAIL_PORT'         => $envService->getValue('DEMO') ? '465' : '',
-            'MAIL_USERNAME'     => $envService->getValue('DEMO') ? 'inilabsd@inilabs.dev' : '',
-            'MAIL_PASSWORD'     => $envService->getValue('DEMO') ? 'rb-XO$3~dc4q' : '',
-            'MAIL_ENCRYPTION'   => $envService->getValue('DEMO') ? 'ssl' : '',
-            'MAIL_FROM_NAME'    => $envService->getValue('DEMO') ? 'FoodAppi - Inilabs Food Manager' : '',
-            'MAIL_FROM_ADDRESS' => $envService->getValue('DEMO') ? 'inilabsd@inilabs.dev' : ''
-        ]);
         Artisan::call('optimize:clear');
     }
 }

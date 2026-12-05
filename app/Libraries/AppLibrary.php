@@ -247,14 +247,51 @@ class AppLibrary
         return (object)$response;
     }
 
+    private static ?array $cachedCurrencyConfig = null;
+
+    private static function currencyConfig(): array
+    {
+        if (self::$cachedCurrencyConfig !== null) {
+            return self::$cachedCurrencyConfig;
+        }
+
+        $symbol   = env('CURRENCY_SYMBOL');
+        $position = env('CURRENCY_POSITION');
+        $decimals = env('CURRENCY_DECIMAL_POINT');
+
+        if (blank($symbol) || blank($position) || $decimals === null || $decimals === '') {
+            try {
+                $site = Settings::group('site')->all();
+                if (blank($symbol) && !blank($site['site_default_currency_symbol'] ?? null)) {
+                    $symbol = $site['site_default_currency_symbol'];
+                }
+                if (blank($position) && !blank($site['site_currency_position'] ?? null)) {
+                    $position = $site['site_currency_position'];
+                }
+                if (($decimals === null || $decimals === '') && isset($site['site_digit_after_decimal_point'])) {
+                    $decimals = $site['site_digit_after_decimal_point'];
+                }
+            } catch (Exception $e) {
+                // Fall back to safe defaults if DB/settings are not available yet.
+            }
+        }
+
+        self::$cachedCurrencyConfig = [
+            'symbol'   => blank($symbol) ? '$' : (string) $symbol,
+            'position' => blank($position) ? CurrencyPosition::LEFT : (int) $position,
+            'decimals' => ($decimals === null || $decimals === '') ? 2 : (int) $decimals,
+        ];
+
+        return self::$cachedCurrencyConfig;
+    }
+
     public static function currencyAmountFormat($amount): string
     {
-        $rawSymbol = env('CURRENCY_SYMBOL', '$');
-        $currency = strtoupper((string) $rawSymbol) === 'KES' ? 'Ksh' : $rawSymbol;
-        $decimals = (int) env('CURRENCY_DECIMAL_POINT', 2);
-        $formatted = number_format((float) $amount, $decimals, '.', ',');
+        $cfg = self::currencyConfig();
+        $currency = strtoupper($cfg['symbol']) === 'KES' ? 'Ksh' : $cfg['symbol'];
+        $formatted = number_format((float) $amount, $cfg['decimals'], '.', ',');
 
-        if ((int) env('CURRENCY_POSITION', CurrencyPosition::LEFT) == CurrencyPosition::LEFT) {
+        if ($cfg['position'] == CurrencyPosition::LEFT) {
             return $currency . ' ' . $formatted;
         }
         return $formatted . ' ' . $currency;
@@ -262,12 +299,14 @@ class AppLibrary
 
     public static function flatAmountFormat($amount): string
     {
-        return number_format((float) $amount, (int) env('CURRENCY_DECIMAL_POINT', 2), '.', '');
+        $cfg = self::currencyConfig();
+        return number_format((float) $amount, $cfg['decimals'], '.', '');
     }
 
     public static function convertAmountFormat($amount): float
     {
-        return (float)number_format((float) $amount, (int) env('CURRENCY_DECIMAL_POINT', 2), '.', '');
+        $cfg = self::currencyConfig();
+        return (float)number_format((float) $amount, $cfg['decimals'], '.', '');
     }
 
     public static function fcmDataBind($request)

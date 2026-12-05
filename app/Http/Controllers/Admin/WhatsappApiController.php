@@ -78,7 +78,10 @@ class WhatsappApiController extends AdminController
             $companyName = Settings::group('company')->get('company_name') ?: config('app.name', 'Our Restaurant');
             $sampleItemPrice = \App\Libraries\AppLibrary::currencyAmountFormat(100);
             $sampleTotal = \App\Libraries\AppLibrary::currencyAmountFormat(200);
-            $samplePayUrl = rtrim((string) config('app.url'), '/') . '/payment/test';
+            $customPayBase = trim((string) env('WHATSAPP_PAY_BASE_URL', ''));
+            $samplePayUrl = $customPayBase !== ''
+                ? $customPayBase . 'test'
+                : rtrim((string) config('app.url'), '/') . '/payment/test';
 
             $messageText = "✅🏫\n" .
                            "TEST Pickup Order No: TEST_ORDER_123456\n\n" .

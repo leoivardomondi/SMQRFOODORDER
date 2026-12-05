@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Libraries\AppLibrary;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Smartisan\Settings\Facades\Settings;
 use Spatie\Permission\PermissionRegistrar;
 use Throwable;
 
@@ -199,6 +201,8 @@ class DatabaseSchemaSyncService
                 @File::put(storage_path('installed'), 'Synced database on ' . now()->toDateTimeString() . PHP_EOL);
             }
 
+            $fcmRestored = $this->restoreFirebaseServiceWorkerIfConfigured();
+
             try {
                 app(PermissionRegistrar::class)->forgetCachedPermissions();
             } catch (Throwable $e) {
@@ -209,21 +213,24 @@ class DatabaseSchemaSyncService
             Artisan::call('view:clear');
 
             $this->clearMarkers();
+            $finalMarkerPath = $this->markerPath();
             $summary = [
                 'synced_at'       => now()->toIso8601String(),
                 'database'        => config('database.connections.' . config('database.default') . '.database'),
                 'reconciled'      => $reconciled,
                 'seeded'          => $seeded,
+                'fcm_restored'    => $fcmRestored,
                 'migrate_output'  => $migrateOutput,
                 'seed_output'     => $seedOutput,
             ];
-            File::put($markerPath, json_encode($summary, JSON_PRETTY_PRINT));
+            File::put($finalMarkerPath, json_encode($summary, JSON_PRETTY_PRINT));
 
             return [
                 'status'         => true,
                 'skipped'        => false,
                 'reconciled'     => $reconciled,
                 'seeded'         => $seeded,
+                'fcm_restored'   => $fcmRestored,
                 'migrate_output' => $migrateOutput,
                 'seed_output'    => $seedOutput,
                 'message'        => 'Database schema synchronized successfully.',
@@ -328,12 +335,62 @@ class DatabaseSchemaSyncService
         $fileNames  = array_keys($this->migrationFiles());
 
         $fingerprint = md5(json_encode([
-            'connection' => $connection,
-            'host'       => $host,
-            'database'   => $database,
-            'migrations' => $fileNames,
+            'connection'   => $connection,
+            'host'         => $host,
+            'database'     => $database,
+            'migrations'   => $fileNames,
+            'sw_populated' => $this->isFirebaseServiceWorkerPopulated(),
         ]));
 
         return storage_path("framework/schema_sync_{$fingerprint}.json");
+    }
+
+    /**
+     * Automatically restore public/firebase-messaging-sw.js from the database's
+     * saved notification settings if a git pull replaced it with empty placeholders.
+     */
+    private function restoreFirebaseServiceWorkerIfConfigured(): bool
+    {
+        if ($this->isFirebaseServiceWorkerPopulated()) {
+            return false;
+        }
+
+        try {
+            if (!Schema::hasTable((string) config('settings.repositories.database.table', 'settings'))) {
+                return false;
+            }
+
+            $notification = Settings::group('notification')->all();
+            if (blank($notification['notification_fcm_api_key'] ?? null)) {
+                return false;
+            }
+
+            $payload = (object) [
+                'notification_fcm_api_key'             => $notification['notification_fcm_api_key'] ?? '',
+                'notification_fcm_auth_domain'         => $notification['notification_fcm_auth_domain'] ?? '',
+                'notification_fcm_project_id'          => $notification['notification_fcm_project_id'] ?? '',
+                'notification_fcm_storage_bucket'      => $notification['notification_fcm_storage_bucket'] ?? '',
+                'notification_fcm_messaging_sender_id' => $notification['notification_fcm_messaging_sender_id'] ?? '',
+                'notification_fcm_app_id'              => $notification['notification_fcm_app_id'] ?? '',
+                'notification_fcm_measurement_id'      => $notification['notification_fcm_measurement_id'] ?? '',
+            ];
+
+            AppLibrary::fcmDataBind($payload);
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('Could not auto-restore firebase-messaging-sw.js: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function isFirebaseServiceWorkerPopulated(): bool
+    {
+        $swPath = public_path('firebase-messaging-sw.js');
+        if (!File::exists($swPath)) {
+            return false;
+        }
+
+        $content = (string) @File::get($swPath);
+        return (bool) preg_match('/apiKey:\s*"[^"]+"/', $content);
     }
 }

@@ -91,7 +91,7 @@ class ItemController extends AdminController
     public function export(PaginateRequest $request): \Illuminate\Http\Response | \Symfony\Component\HttpFoundation\BinaryFileResponse | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory
     {
         try {
-            return Excel::download(new ItemExport($this->itemService, $request), 'Item.xlsx');
+            return Excel::download(new ItemExport($this->itemService, $request), 'Menu.xlsx');
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
